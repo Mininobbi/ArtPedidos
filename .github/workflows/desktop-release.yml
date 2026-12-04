@@ -1,0 +1,98 @@
+name: Build desktop downloads
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:win
+      - name: Package Windows download
+        shell: pwsh
+        run: Compress-Archive -Path dist/win-unpacked/* -DestinationPath ArtPedidos-Windows.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-download
+          path: ArtPedidos-Windows.zip
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --linux dir --x64
+      - name: Package Linux Mint download
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release/ArtPedidos-LinuxMint
+          cp -a dist/linux-unpacked/. release/ArtPedidos-LinuxMint/
+          cp assets/icon.png release/ArtPedidos-LinuxMint/ArtPedidos.png
+          cat > release/ArtPedidos-LinuxMint/Abrir-ArtPedidos.sh <<'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          SCRIPT_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
+          for candidate in ArtPedidos artpedidos art-pedidos; do
+            if [ -x "$SCRIPT_DIR/$candidate" ]; then
+              exec "$SCRIPT_DIR/$candidate" "$@"
+            fi
+          done
+          echo "No se encontró el ejecutable de ArtPedidos." >&2
+          exit 1
+          EOF
+          cat > release/ArtPedidos-LinuxMint/instalar-en-mint.sh <<'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          SCRIPT_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
+          APP_DIR="$HOME/.local/opt/ArtPedidos"
+          mkdir -p "$APP_DIR" "$HOME/.local/share/applications"
+          cp -a "$SCRIPT_DIR/." "$APP_DIR/"
+          chmod +x "$APP_DIR/Abrir-ArtPedidos.sh"
+          cat > "$HOME/.local/share/applications/artpedidos.desktop" <<DESKTOP
+          [Desktop Entry]
+          Type=Application
+          Name=ArtPedidos
+          Exec=$APP_DIR/Abrir-ArtPedidos.sh
+          Icon=$APP_DIR/ArtPedidos.png
+          Terminal=false
+          Categories=Office;
+          DESKTOP
+          echo "ArtPedidos quedó agregado al menú de aplicaciones."
+          EOF
+          chmod +x release/ArtPedidos-LinuxMint/Abrir-ArtPedidos.sh release/ArtPedidos-LinuxMint/instalar-en-mint.sh
+          tar -czf ArtPedidos-LinuxMint.tar.gz -C release ArtPedidos-LinuxMint
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-download
+          path: ArtPedidos-LinuxMint.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Publish release downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release-assets/ArtPedidos-Windows.zip release-assets/ArtPedidos-LinuxMint.tar.gz --repo "$GITHUB_REPOSITORY" --title "ArtPedidos $GITHUB_REF_NAME" --notes "Descargas para Windows y Linux Mint con sincronización privada."

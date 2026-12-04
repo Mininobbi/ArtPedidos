@@ -1,40 +1,37 @@
 # ArtPedidos
 
-Aplicación personal para organizar pedidos de arte por entregar y entregados. Incluye nombre y teléfono del cliente, detalle de los artículos, total, estado y notas.
+Aplicación personal para organizar pedidos de arte por entregar y entregados. Incluye datos del cliente, artículos, total, estado y notas.
 
 ## Descargas para PC
 
 - [Descargar para Windows (ZIP)](https://github.com/Mininobbi/ArtPedidos/releases/latest/download/ArtPedidos-Windows.zip)
 - [Descargar para Linux Mint (TAR.GZ)](https://github.com/Mininobbi/ArtPedidos/releases/latest/download/ArtPedidos-LinuxMint.tar.gz)
 
-En **Windows**, extrae el ZIP completo y abre `ArtPedidos.exe` dentro de la carpeta extraída. En **Linux Mint**, extrae el TAR.GZ y ejecuta `Abrir-ArtPedidos.sh`; para agregarla al menú de aplicaciones, ejecuta `instalar-en-mint.sh`.
+En Windows, extrae el ZIP completo y abre `ArtPedidos.exe`. En Linux Mint, extrae el TAR.GZ y ejecuta `Abrir-ArtPedidos.sh`; para agregar ArtPedidos al menú de aplicaciones, ejecuta `instalar-en-mint.sh`.
 
-## Abrir e instalar en el teléfono
+## Usar en teléfono, Windows o Linux
 
 La aplicación web está publicada en:
 
 https://mininobbi.github.io/ArtPedidos/
 
-- **Android:** abre el enlace con Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio** desde el menú.
-- **iPhone:** abre el enlace con Safari, toca **Compartir** y selecciona **Añadir a pantalla de inicio**.
+En Android puedes abrir el enlace con Chrome y elegir **Instalar aplicación** o **Añadir a pantalla de inicio**. En iPhone, ábrelo con Safari, toca **Compartir** y elige **Añadir a pantalla de inicio**. También puedes usar la página desde el navegador de una PC con Windows o Linux.
 
-La página y el código son públicos. Hasta configurar la nube, los pedidos se guardan localmente en cada dispositivo y no se sincronizan entre ellos.
+## Sincronizar tus pedidos entre dispositivos
 
-## Activar la sincronización privada
+La sincronización privada ya está configurada. En cada dispositivo:
 
-La sincronización por Internet todavía necesita un proyecto Supabase personal:
+1. Abre **Sincronizar**.
+2. Crea una cuenta con tu correo y una contraseña.
+3. Confirma el correo si Supabase te lo solicita.
+4. Inicia sesión con esa misma cuenta en los demás dispositivos.
 
-1. Crear un proyecto Supabase y ejecutar `supabase/setup.sql` en el editor SQL.
-2. Configurar la URL del proyecto y su clave pública `publishable` en `cloud-config.js`.
-3. Publicar los cambios y abrir **Sincronizar** en cada dispositivo.
-4. Crear una cuenta personal y usar la misma en todos tus dispositivos.
-
-No incluyas una clave secreta de administración en la aplicación. Las políticas RLS de la tabla limitan los pedidos a la cuenta conectada.
+Usa la misma cuenta para ver los mismos pedidos. Cada cuenta solo puede leer y guardar sus propios datos. El código y la clave `publishable` son públicos; nunca incluyas una clave `secret` o `service_role` en la aplicación.
 
 ## Compilar desde el proyecto
 
 Con Node.js y las dependencias instaladas:
 
-- `npm start` abre la app de escritorio.
+- `npm start` abre la aplicación de escritorio.
 - `npm run dist:win` crea la versión Windows.
-- `npm run dist:linux` crea el archivo `.tar.gz` para Linux.
+- `npm run dist:linux` crea los paquetes Linux.
