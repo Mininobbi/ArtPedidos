@@ -1,0 +1,58 @@
+{
+    "name":  "art-pedidos",
+    "version":  "1.0.0",
+    "description":  "Aplicación de escritorio privada para organizar pedidos de arte",
+    "main":  "main.js",
+    "scripts":  {
+                    "start":  "electron .",
+                    "dist:win":  "electron-builder --win dir",
+                    "dist:linux":  "electron-builder --linux tar.gz",
+                    "dist:all":  "electron-builder --win dir --linux tar.gz"
+                },
+    "build":  {
+                  "appId":  "com.artpedidos.app",
+                  "productName":  "ArtPedidos",
+                  "directories":  {
+                                      "output":  "dist"
+                                  },
+                  "files":  [
+                                "main.js",
+                                "preload.js",
+                                "index.html",
+                                "styles.css",
+                                "app.js",
+                                "cloud-config.js",
+                                "manifest.webmanifest",
+                                "sw.js",
+                                "assets/**/*"
+                            ],
+                  "win":  {
+                              "target":  [
+                                             {
+                                                 "target":  "dir",
+                                                 "arch":  [
+                                                              "x64"
+                                                          ]
+                                             }
+                                         ],
+                              "icon":  "assets/icon.png",
+                              "artifactName":  "ArtPedidos.exe"
+                          },
+                  "linux":  {
+                                "target":  [
+                                               "AppImage",
+                                               "deb",
+                                               "tar.gz"
+                                           ],
+                                "category":  "Office",
+                                "icon":  "assets/icon.png",
+                                "maintainer":  "ArtPedidos \u003clocal@artpedidos.app\u003e",
+                                "synopsis":  "Gestor privado de pedidos de arte",
+                                "description":  "Aplicación local para organizar pedidos de arte, clientes, números y totales."
+                            }
+              },
+    "devDependencies":  {
+                            "electron":  "^35.1.5",
+                            "electron-builder":  "^26.0.12"
+                        }
+}

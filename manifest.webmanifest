@@ -1,0 +1,19 @@
+{
+  "name": "ArtPedidos",
+  "short_name": "ArtPedidos",
+  "description": "Gestor privado de pedidos de arte",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8edf3",
+  "theme_color": "#f8edf3",
+  "icons": [
+    {
+      "src": "assets/icon.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

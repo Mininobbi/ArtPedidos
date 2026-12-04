@@ -1,0 +1,10 @@
+node_modules/
+dist/
+work/
+.env
+.env.*
+!.env.example
+orders.json
+*orders*.json
+.DS_Store
+Thumbs.db

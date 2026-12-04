@@ -1,0 +1,223 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArtPedidos — Gestor de Pedidos de Arte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#f8edf3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="assets/icon.png" alt="Logo Sushi Magic" />
+        <div>
+          <h1>ArtPedidos</h1>
+          <p class="subtitle">Organizá tus encargos, clientes, números y totales</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost" id="btn-open-cloud">Sincronizar</button>
+        <button type="button" class="btn btn-ghost hidden" id="btn-data-folder" title="Abrir carpeta donde se guardan tus pedidos">
+          📁 Carpeta datos
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-new-order">
+          + Nuevo pedido
+        </button>
+      </div>
+    </header>
+
+    <!-- Summary KPI Cards -->
+    <section class="stats-grid" aria-label="Resumen general">
+      <article class="stat-card">
+        <span class="stat-label">Pedidos activos</span>
+        <strong class="stat-value" id="stat-active">0</strong>
+        <span class="stat-meta" id="stat-active-detail">0 pendientes · 0 en proceso</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Entregados</span>
+        <strong class="stat-value" id="stat-delivered">0</strong>
+        <span class="stat-meta">Pedidos finalizados</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Listos para entregar</span>
+        <strong class="stat-value accent-green" id="stat-ready">0</strong>
+        <span class="stat-meta">Esperando retiro o envío</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Total facturado</span>
+        <strong class="stat-value" id="stat-total">$0</strong>
+        <span class="stat-meta" id="stat-orders-count">0 pedidos registrados</span>
+      </article>
+    </section>
+
+    <!-- Filters & Search Toolbar -->
+    <section class="toolbar" aria-label="Filtros y búsqueda">
+      <div class="status-tabs" id="status-tabs" role="tablist">
+        <button class="tab active" data-status="por-entregar" role="tab" aria-selected="true">Por entregar <span class="count" id="cnt-por-entregar">0</span></button>
+        <button class="tab" data-status="entregado" role="tab" aria-selected="false">Entregados <span class="count" id="cnt-entregado">0</span></button>
+        <button class="tab" data-status="todos" role="tab" aria-selected="false">Todos <span class="count" id="cnt-todos">0</span></button>
+      </div>
+
+      <div class="search-sort">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Buscar por nombre, número o qué pidió..."
+            autocomplete="off"
+          />
+        </div>
+        <select id="sort-select" aria-label="Ordenar pedidos">
+          <option value="newest">Más recientes</option>
+          <option value="delivery">Entrega más próxima</option>
+          <option value="total-desc">Mayor total</option>
+          <option value="total-asc">Menor total</option>
+          <option value="name">Nombre (A-Z)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Orders List / Empty State -->
+    <main>
+      <div id="orders-container" class="orders-grid"></div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-art">🖌️</div>
+        <h2>Todavía no hay pedidos aquí</h2>
+        <p>Cargá tu primer pedido con el nombre del cliente, su número, qué encargó y el total.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-primary" id="btn-empty-new">+ Crear primer pedido</button>
+          <button type="button" class="btn btn-ghost" id="btn-load-demo">Cargar ejemplos de prueba</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create / Edit Order Modal -->
+  <div class="modal-backdrop hidden" id="order-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Nuevo pedido de arte</h2>
+        <button type="button" class="icon-btn" id="btn-close-modal" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="order-form">
+        <input type="hidden" id="order-id" />
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="client-name">Nombre del cliente <span class="req">*</span></label>
+            <input type="text" id="client-name" required placeholder="Ej: Lucía Fernández" />
+          </div>
+
+          <div class="field">
+            <label for="client-phone">Número / WhatsApp <span class="req">*</span></label>
+            <input type="tel" id="client-phone" required placeholder="Ej: +54 9 11 5555-1234" />
+          </div>
+        </div>
+
+        <!-- Structured Items Builder + Free Description -->
+        <div class="items-section">
+          <div class="items-header">
+            <label>Qué pidió <span class="req">*</span></label>
+            <button type="button" class="btn btn-small btn-ghost" id="btn-add-item">+ Agregar ítem</button>
+          </div>
+          <p class="field-hint">Podés detallar cada obra, print o producto con su precio para que el total se calcule solo.</p>
+          <div id="items-list" class="items-list"></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="order-total">Total ($) <span class="req">*</span></label>
+            <input type="number" id="order-total" min="0" step="0.01" required placeholder="0" />
+            <label class="checkbox-inline">
+              <input type="checkbox" id="auto-sum-toggle" checked />
+              Calcular automáticamente con los ítems
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="order-status">Estado del pedido</label>
+            <select id="order-status">
+              <option value="pendiente">🟡 Pendiente</option>
+              <option value="proceso">🎨 En proceso</option>
+              <option value="listo">✅ Listo para entregar</option>
+              <option value="entregado">📦 Entregado</option>
+              <option value="cancelado">❌ Cancelado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="order-channel">Canal / Red social (opcional)</label>
+          <input type="text" id="order-channel" placeholder="Ej: Instagram @lucia.art / Feria" />
+        </div>
+
+        <div class="field">
+          <label for="order-notes">Detalles, medidas, paleta o notas</label>
+          <textarea id="order-notes" rows="2" placeholder="Ej: Cuadro 40x50cm, marco madera natural, enviar foto antes de barnizar..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-cancel-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-order">Guardar pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Private cloud sync -->
+  <div class="modal-backdrop hidden" id="cloud-modal" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
+    <div class="modal cloud-modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="cloud-modal-title">Sincronización privada</h2>
+          <p class="field-hint">Usa tu cuenta personal para mantener los mismos pedidos en PC, Linux y teléfono.</p>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-cloud" aria-label="Cerrar">×</button>
+      </div>
+      <form id="cloud-login-form" class="cloud-login-form">
+        <div class="field">
+          <label for="cloud-email">Correo de tu cuenta privada</label>
+          <input type="email" id="cloud-email" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="cloud-password">Contraseña</label>
+          <input type="password" id="cloud-password" autocomplete="current-password" minlength="8" required />
+        </div>
+        <div class="cloud-form-actions">
+          <button type="button" class="btn btn-ghost" id="btn-cloud-signup">Crear mi cuenta</button>
+          <button type="submit" class="btn btn-primary" id="btn-cloud-connect">Iniciar sesión</button>
+        </div>
+      </form>
+      <div class="cloud-toolbar">
+        <span id="cloud-status" class="field-hint">No conectado</span>
+        <div class="cloud-actions">
+          <button type="button" id="btn-sign-out-cloud" class="btn btn-small btn-ghost hidden">Cerrar sesión</button>
+          <button type="button" id="btn-sync-now" class="btn btn-small btn-ghost" disabled>Sincronizar ahora</button>
+        </div>
+      </div>
+      <p id="cloud-sync-message" class="cloud-sync-message">Los datos se mantienen en este dispositivo hasta que conectes tu cuenta.</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="cloud-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
+
