@@ -1,41 +1,41 @@
-﻿# ArtPedidos
+# ArtPedidos
 
-Aplicación personal para organizar pedidos de arte por entregar y entregados. Guarda cada pedido con nombre y teléfono del cliente, detalle de los artículos, total, estado, notas y datos de contacto.
+Aplicación personal para organizar pedidos de arte por entregar y entregados. Incluye nombre y teléfono del cliente, detalle de los artículos, total, estado y notas.
+
+## Abrir e instalar en el teléfono
+
+La aplicación web está publicada en:
+
+https://mininobbi.github.io/ArtPedidos/
+
+- **Android:** abre el enlace con Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio** desde el menú.
+- **iPhone:** abre el enlace con Safari, toca **Compartir** y selecciona **Añadir a pantalla de inicio**.
+
+La página y el código son públicos. Hasta configurar la nube, los pedidos se guardan localmente en cada dispositivo y no se sincronizan entre ellos.
 
 ## Windows
 
-1. Descarga la carpeta `ArtPedidos` completa.
-2. Abre `ArtPedidos.exe` dentro de esa carpeta, o usa el acceso directo del Escritorio.
-3. Mantén juntos el ejecutable y los archivos que lo acompañan.
-
-Los pedidos se guardan en el perfil de usuario de Windows. Puedes abrir esa carpeta desde el botón **Carpeta datos** de la aplicación.
+Abre `ArtPedidos.exe` dentro de la carpeta `ArtPedidos` del Escritorio. Conserva juntos el ejecutable y los archivos que lo acompañan. También puedes usar el acceso directo del Escritorio.
 
 ## Linux Mint
 
-1. Copia `ArtPedidos-LinuxMint.tar.gz` a Linux Mint y extráelo.
-2. Abre la carpeta extraída y ejecuta `Abrir-ArtPedidos.sh`.
-3. Para añadirla al menú de aplicaciones, ejecuta `instalar-en-mint.sh`.
+Copia `ArtPedidos-LinuxMint.tar.gz` a Linux Mint, extráelo y ejecuta `Abrir-ArtPedidos.sh`. Para agregarla al menú, ejecuta `instalar-en-mint.sh`.
 
-## Teléfono
+## Activar la sincronización privada
 
-La versión para teléfono se instala desde el navegador como aplicación web. Hace falta publicar los archivos de la app en un sitio HTTPS y configurar la sincronización privada antes de que los pedidos puedan compartirse entre dispositivos. Cuando esté publicada, abre su dirección en el teléfono y elige **Añadir a pantalla de inicio** o **Instalar aplicación** en el menú del navegador.
+La sincronización por Internet todavía necesita un proyecto Supabase personal:
 
-## Sincronización privada
+1. Crear un proyecto Supabase y ejecutar `supabase/setup.sql` en el editor SQL.
+2. Configurar la URL del proyecto y su clave pública `publishable` en `cloud-config.js`.
+3. Publicar los cambios y abrir **Sincronizar** en cada dispositivo.
+4. Crear una cuenta personal y usar la misma en todos tus dispositivos.
 
-La app todavía no tiene un servicio de nube conectado. Para activarlo se necesita un proyecto Supabase personal:
-
-1. Crear un proyecto Supabase.
-2. Ejecutar `supabase/setup.sql` en su editor SQL.
-3. Poner la URL del proyecto y su clave pública `publishable` en `cloud-config.js`.
-4. Volver a empaquetar Windows/Linux y publicar los archivos web en HTTPS.
-5. Abrir **Sincronizar** en la app, crear una cuenta con correo y contraseña y usar esa misma cuenta en cada dispositivo.
-
-No incluyas una clave secreta de administración en la aplicación. La tabla limita cada fila a la cuenta que inició sesión mediante políticas RLS.
+No incluyas una clave secreta de administración en la aplicación. Las políticas RLS de la tabla limitan los pedidos a la cuenta conectada.
 
 ## Compilar desde el proyecto
 
-Con Node.js instalado y las dependencias disponibles:
+Con Node.js y las dependencias instaladas:
 
-- `npm start` abre la aplicación de escritorio.
-- `npm run dist:win` crea la carpeta de la versión Windows.
+- `npm start` abre la app de escritorio.
+- `npm run dist:win` crea la versión Windows.
 - `npm run dist:linux` crea el archivo `.tar.gz` para Linux.
