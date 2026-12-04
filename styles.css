@@ -796,13 +796,122 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 
 @media (max-width: 640px) {
+  .app-shell {
+    padding: 16px 12px 36px;
+  }
+
+  .brand {
+    min-width: 0;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+  }
+
+  .brand h1 {
+    font-size: 1.75rem;
+  }
+
+  .subtitle {
+    font-size: 0.78rem;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .topbar-actions .btn {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 10px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .stat-card {
+    min-width: 0;
+    padding: 13px 12px;
+  }
+
+  .stat-label {
+    font-size: 0.68rem;
+  }
+
+  .stat-value {
+    font-size: 1.45rem;
+  }
+
+  .stat-meta {
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .status-tabs {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  .tab {
+    padding: 7px 10px;
+    font-size: 0.82rem;
+  }
+
+  .search-sort {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .search-box,
+  #sort-select {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
   .form-grid,
   .form-grid.three-col {
     grid-template-columns: 1fr;
   }
 
   .item-row {
-    grid-template-columns: 1fr 68px 96px auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
+    grid-template-areas:
+      "name name name"
+      "quantity price remove";
+  }
+
+  .item-row input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .item-row .item-name {
+    grid-area: name;
+  }
+
+  .item-row .item-qty-input {
+    grid-area: quantity;
+  }
+
+  .item-row .item-price-input {
+    grid-area: price;
+  }
+
+  .item-row .btn-remove-item {
+    grid-area: remove;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
   }
 
   .search-sort {
@@ -813,12 +922,129 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   .search-box {
     max-width: none;
   }
+
+  .modal-backdrop {
+    display: grid;
+    place-items: start center;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .modal {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 20px 16px;
+    border-radius: 16px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-header {
+    gap: 10px;
+  }
+
+  .modal-header h2 {
+    font-size: 1.55rem;
+  }
+
+  .items-section {
+    padding: 12px;
+  }
+
+  .items-header {
+    gap: 8px;
+  }
+
+  .items-header #btn-add-item {
+    flex: 0 0 auto;
+    padding-inline: 10px;
+  }
+
+  .modal-footer {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+  }
+
+  .cloud-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .cloud-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cloud-actions .btn {
+    min-width: 0;
+    padding-inline: 8px;
+  }
+
   .cloud-login-form { grid-template-columns: 1fr; }
 
   .cloud-form-actions { grid-column: 1; flex-direction: column-reverse; }
 
+  .cloud-form-actions .btn {
+    width: 100%;
+  }
+
+  .client-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .card-top {
+    flex-wrap: wrap;
+  }
+
+  .card-items li {
+    align-items: flex-start;
+  }
+
+  .card-items li > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .card-dates {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .empty-state {
+    padding: 38px 16px;
+  }
+
+  .toast {
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 12px;
+    text-align: center;
+  }
+
   .orders-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .status-tabs {
+    justify-content: flex-start;
+  }
+
+  .tab {
+    padding-inline: 8px;
   }
 }
 
