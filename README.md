@@ -2,6 +2,13 @@
 
 Aplicación personal para organizar pedidos de arte por entregar y entregados. Incluye nombre y teléfono del cliente, detalle de los artículos, total, estado y notas.
 
+## Descargas para PC
+
+- [Descargar para Windows (ZIP)](https://github.com/Mininobbi/ArtPedidos/releases/latest/download/ArtPedidos-Windows.zip)
+- [Descargar para Linux Mint (TAR.GZ)](https://github.com/Mininobbi/ArtPedidos/releases/latest/download/ArtPedidos-LinuxMint.tar.gz)
+
+En **Windows**, extrae el ZIP completo y abre `ArtPedidos.exe` dentro de la carpeta extraída. En **Linux Mint**, extrae el TAR.GZ y ejecuta `Abrir-ArtPedidos.sh`; para agregarla al menú de aplicaciones, ejecuta `instalar-en-mint.sh`.
+
 ## Abrir e instalar en el teléfono
 
 La aplicación web está publicada en:
@@ -12,14 +19,6 @@ https://mininobbi.github.io/ArtPedidos/
 - **iPhone:** abre el enlace con Safari, toca **Compartir** y selecciona **Añadir a pantalla de inicio**.
 
 La página y el código son públicos. Hasta configurar la nube, los pedidos se guardan localmente en cada dispositivo y no se sincronizan entre ellos.
-
-## Windows
-
-Abre `ArtPedidos.exe` dentro de la carpeta `ArtPedidos` del Escritorio. Conserva juntos el ejecutable y los archivos que lo acompañan. También puedes usar el acceso directo del Escritorio.
-
-## Linux Mint
-
-Copia `ArtPedidos-LinuxMint.tar.gz` a Linux Mint, extráelo y ejecuta `Abrir-ArtPedidos.sh`. Para agregarla al menú, ejecuta `instalar-en-mint.sh`.
 
 ## Activar la sincronización privada
 
