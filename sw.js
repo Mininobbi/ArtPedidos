@@ -1,4 +1,4 @@
-const CACHE_NAME = "artpedidos-shell-v5";
+const CACHE_NAME = "artpedidos-shell-v6";
 const APP_FILES = [
   "./index.html",
   "./styles.css?v=categories-2",

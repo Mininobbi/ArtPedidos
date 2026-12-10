@@ -766,11 +766,12 @@ function renderStats() {
   const pending = validOrders.filter((o) => o.status === "pendiente").length;
   const inProgress = validOrders.filter((o) => o.status === "proceso").length;
   const ready = validOrders.filter((o) => o.status === "listo").length;
+  const delivered = validOrders.filter((o) => o.status === "entregado").length;
   const totalBilled = validOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
   document.getElementById("stat-active").textContent = pending + inProgress + ready;
   document.getElementById("stat-active-detail").textContent = `${pending} pendientes · ${inProgress} en proceso · ${ready} listos`;
-  document.getElementById("stat-ready").textContent = ready;
+  document.getElementById("stat-delivered").textContent = delivered;
   document.getElementById("stat-total").textContent = formatMoney(totalBilled);
   document.getElementById("stat-orders-count").textContent = `${validOrders.length} pedidos válidos`;
 }
