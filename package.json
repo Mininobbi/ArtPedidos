@@ -1,6 +1,6 @@
 {
     "name":  "art-pedidos",
-    "version":  "1.0.4",
+    "version":  "1.0.5",
     "description":  "Aplicación de escritorio privada para organizar pedidos de arte",
     "main":  "main.js",
     "scripts":  {

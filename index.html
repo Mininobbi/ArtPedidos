@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=categories-2" />
+  <link rel="stylesheet" href="styles.css?v=prices-1" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#f8edf3" />
 </head>
@@ -47,7 +47,7 @@
         <span class="stat-meta">Pedidos finalizados</span>
       </article>
       <article class="stat-card">
-        <span class="stat-label">Total facturado</span>
+        <span class="stat-label">Dinero facturado</span>
         <strong class="stat-value" id="stat-total">$0</strong>
         <span class="stat-meta" id="stat-orders-count">0 pedidos registrados</span>
       </article>
@@ -160,18 +160,23 @@
             <label>Qué pidió <span class="req">*</span></label>
             <button type="button" class="btn btn-small btn-ghost" id="btn-add-item">+ Agregar ítem</button>
           </div>
-          <p class="field-hint">Agrega lo que pidió y su precio; el total se calcula automáticamente.</p>
+          <p class="field-hint">Elige si cada precio está en dinero o diamantes. Los totales se muestran por separado.</p>
           <div id="items-list" class="items-list"></div>
         </div>
 
-        <div class="form-grid">
+        <div class="form-grid three-col">
           <div class="field">
-            <label for="order-total">Total ($) <span class="req">*</span></label>
+            <label for="order-total">Total en dinero ($)</label>
             <input type="number" id="order-total" min="0" step="0.01" required placeholder="0" />
             <label class="checkbox-inline">
               <input type="checkbox" id="auto-sum-toggle" checked />
               Calcular automáticamente con los ítems
             </label>
+          </div>
+
+          <div class="field">
+            <label for="order-diamonds-total">Total en diamantes (💎)</label>
+            <input type="number" id="order-diamonds-total" min="0" step="0.01" required placeholder="0" />
           </div>
 
           <div class="field">

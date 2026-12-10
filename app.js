@@ -31,6 +31,7 @@ const orderForm = document.getElementById("order-form");
 const itemsListEl = document.getElementById("items-list");
 const autoSumToggle = document.getElementById("auto-sum-toggle");
 const orderTotalInput = document.getElementById("order-total");
+const orderDiamondsTotalInput = document.getElementById("order-diamonds-total");
 const toastEl = document.getElementById("toast");
 
 // Initialize
@@ -52,11 +53,45 @@ async function init() {
 function normalizeOrder(order) {
   const { deposit, ...savedOrder } = order;
   const legacyItems = Array.isArray(savedOrder.items) ? savedOrder.items : [];
+  const itemTotals = calculateItemTotals(legacyItems);
   return {
     ...savedOrder,
     category: savedOrder.category || legacyItems.find((item) => item.category)?.category || "",
     driveEmail: savedOrder.driveEmail || legacyItems.find((item) => item.driveEmail)?.driveEmail || "",
+    total: savedOrder.total ?? itemTotals.money,
+    diamondsTotal: savedOrder.diamondsTotal ?? itemTotals.diamonds,
   };
+}
+
+function calculateItemTotals(items) {
+  return (items || []).reduce((totals, item) => {
+    const amount = Math.max(0, Number(item.qty) || 1) * Math.max(0, Number(item.price) || 0);
+    if (item.currency === "diamonds") totals.diamonds += amount;
+    else totals.money += amount;
+    return totals;
+  }, { money: 0, diamonds: 0 });
+}
+
+function formatDiamonds(amount) {
+  return new Intl.NumberFormat("es-CL", { maximumFractionDigits: 2 }).format(Number(amount) || 0);
+}
+
+function getOrderCurrencyTotals(order) {
+  const calculated = calculateItemTotals(order.items);
+  const money = Number(order.total ?? calculated.money) || 0;
+  const diamonds = Number(order.diamondsTotal ?? calculated.diamonds) || 0;
+  const items = order.items || [];
+  return {
+    money,
+    diamonds,
+    hasMoney: money > 0 || items.some((item) => item.currency !== "diamonds"),
+    hasDiamonds: diamonds > 0 || items.some((item) => item.currency === "diamonds"),
+  };
+}
+
+function formatItemAmount(item) {
+  const amount = (Number(item.qty) || 1) * (Number(item.price) || 0);
+  return item.currency === "diamonds" ? `💎 ${formatDiamonds(amount)}` : formatMoney(amount);
 }
 
 async function loadOrders() {
@@ -428,6 +463,7 @@ function bindEvents() {
 
   autoSumToggle.addEventListener("change", () => {
     orderTotalInput.readOnly = autoSumToggle.checked;
+    orderDiamondsTotalInput.readOnly = autoSumToggle.checked;
     if (autoSumToggle.checked) recalculateTotalFromItems();
   });
 
@@ -488,11 +524,14 @@ function openModal(order = null) {
     const items = Array.isArray(order.items) && order.items.length ? order.items : [{ name: "", qty: 1, price: order.total || 0 }];
     items.forEach((it) => addItemRow(it));
 
-    const itemsSum = items.reduce((acc, it) => acc + (Number(it.qty) || 1) * (Number(it.price) || 0), 0);
-    const matchesSum = Math.abs(itemsSum - Number(order.total || 0)) < 0.01;
+    const itemsSum = calculateItemTotals(items);
+    const matchesSum = Math.abs(itemsSum.money - Number(order.total || 0)) < 0.01
+      && Math.abs(itemsSum.diamonds - Number(order.diamondsTotal || 0)) < 0.01;
     autoSumToggle.checked = matchesSum;
     orderTotalInput.readOnly = matchesSum;
+    orderDiamondsTotalInput.readOnly = matchesSum;
     orderTotalInput.value = order.total ?? 0;
+    orderDiamondsTotalInput.value = order.diamondsTotal ?? itemsSum.diamonds;
   } else {
     modalTitle.textContent = "Nuevo pedido de arte";
     document.getElementById("order-id").value = "";
@@ -501,7 +540,9 @@ function openModal(order = null) {
     updateDriveEmailField();
     autoSumToggle.checked = true;
     orderTotalInput.readOnly = true;
+    orderDiamondsTotalInput.readOnly = true;
     orderTotalInput.value = 0;
+    orderDiamondsTotalInput.value = 0;
     addItemRow();
   }
 
@@ -526,8 +567,12 @@ function addItemRow(item = { name: "", category: "", driveEmail: "", qty: 1, pri
   row.dataset.driveEmail = item.driveEmail || "";
   row.innerHTML = `
     <input type="text" class="item-name" placeholder="Qué pidió (ej: Retrato acuarela A4)" value="${escapeHtml(item.name)}" required />
+    <select class="item-currency" aria-label="Moneda del artículo">
+      <option value="money" ${item.currency === "diamonds" ? "" : "selected"}>💵 Dinero</option>
+      <option value="diamonds" ${item.currency === "diamonds" ? "selected" : ""}>💎 Diamantes</option>
+    </select>
     <input type="number" class="item-qty-input" min="1" step="1" value="${item.qty ?? 1}" title="Cantidad" required />
-    <input type="number" class="item-price-input" min="0" step="0.01" placeholder="Precio $" value="${item.price ?? ""}" title="Precio unitario" required />
+    <input type="number" class="item-price-input" min="0" step="0.01" placeholder="Precio" value="${item.price ?? ""}" title="Precio unitario" required />
     <button type="button" class="icon-btn btn-remove-item" title="Quitar ítem">🗑️</button>
   `;
 
@@ -545,6 +590,9 @@ function addItemRow(item = { name: "", category: "", driveEmail: "", qty: 1, pri
       if (autoSumToggle.checked) recalculateTotalFromItems();
     });
   });
+  row.querySelector(".item-currency").addEventListener("change", () => {
+    if (autoSumToggle.checked) recalculateTotalFromItems();
+  });
 
   itemsListEl.appendChild(row);
   if (autoSumToggle.checked) recalculateTotalFromItems();
@@ -557,6 +605,7 @@ function collectItemsFromForm() {
       name: row.querySelector(".item-name").value.trim(),
       category: row.dataset.category,
       driveEmail: row.dataset.driveEmail,
+      currency: row.querySelector(".item-currency").value,
       qty: Math.max(1, Number(row.querySelector(".item-qty-input").value) || 1),
       price: Math.max(0, Number(row.querySelector(".item-price-input").value) || 0),
     }))
@@ -565,12 +614,13 @@ function collectItemsFromForm() {
 
 function recalculateTotalFromItems() {
   const rows = [...itemsListEl.querySelectorAll(".item-row")];
-  const sum = rows.reduce((acc, row) => {
-    const qty = Math.max(1, Number(row.querySelector(".item-qty-input").value) || 1);
-    const price = Math.max(0, Number(row.querySelector(".item-price-input").value) || 0);
-    return acc + qty * price;
-  }, 0);
-  orderTotalInput.value = Number(sum.toFixed(2));
+  const totals = calculateItemTotals(rows.map((row) => ({
+    qty: row.querySelector(".item-qty-input").value,
+    price: row.querySelector(".item-price-input").value,
+    currency: row.querySelector(".item-currency").value,
+  })));
+  orderTotalInput.value = Number(totals.money.toFixed(2));
+  orderDiamondsTotalInput.value = Number(totals.diamonds.toFixed(2));
 }
 
 function handleSaveOrder(e) {
@@ -583,6 +633,7 @@ function handleSaveOrder(e) {
   }
 
   const total = Math.max(0, Number(orderTotalInput.value) || 0);
+  const diamondsTotal = Math.max(0, Number(orderDiamondsTotalInput.value) || 0);
   const now = new Date().toISOString();
 
   const existing = id ? state.orders.find((o) => o.id === id) : null;
@@ -594,6 +645,7 @@ function handleSaveOrder(e) {
     driveEmail: document.getElementById("order-category").value === "Drive" ? document.getElementById("order-drive-email").value.trim() : "",
     items,
     total,
+    diamondsTotal,
     status: document.getElementById("order-status").value,
     deliveryDate: existing?.deliveryDate || "",
     channel: document.getElementById("order-channel").value.trim(),
@@ -666,15 +718,17 @@ function handleCardChange(e) {
 }
 
 function buildOrderMessage(order) {
+  const totals = getOrderCurrencyTotals(order);
   const itemsText = order.items
-    .map((it) => `• ${it.qty}x ${it.name}${it.category ? ` [${it.category}]` : ""}${it.category === "Drive" && it.driveEmail ? ` — correo: ${it.driveEmail}` : ""} (${formatMoney(it.qty * it.price)})`)
+    .map((it) => `• ${it.qty}x ${it.name}${it.category ? ` [${it.category}]` : ""}${it.category === "Drive" && it.driveEmail ? ` — correo: ${it.driveEmail}` : ""} (${formatItemAmount(it)})`)
     .join("\n");
   return [
     `¡Hola ${order.clientName}! Te paso el resumen de tu pedido de arte 🎨:`,
     order.category ? `Categoría: ${order.category}` : null,
     order.category === "Drive" && order.driveEmail ? `Correo de Drive: ${order.driveEmail}` : null,
     itemsText,
-    `Total: ${formatMoney(order.total)}`,
+    totals.hasMoney ? `Total en dinero: ${formatMoney(totals.money)}` : null,
+    totals.hasDiamonds ? `Total en diamantes: 💎 ${formatDiamonds(totals.diamonds)}` : null,
     order.deliveryDate ? `Fecha estimada de entrega: ${formatDateShort(order.deliveryDate)}` : null,
   ]
     .filter(Boolean)
@@ -768,12 +822,13 @@ function renderStats() {
   const ready = validOrders.filter((o) => o.status === "listo").length;
   const delivered = validOrders.filter((o) => o.status === "entregado").length;
   const totalBilled = validOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+  const totalDiamonds = validOrders.reduce((sum, o) => sum + (Number(o.diamondsTotal) || 0), 0);
 
   document.getElementById("stat-active").textContent = pending + inProgress + ready;
   document.getElementById("stat-active-detail").textContent = `${pending} pendientes · ${inProgress} en proceso · ${ready} listos`;
   document.getElementById("stat-delivered").textContent = delivered;
   document.getElementById("stat-total").textContent = formatMoney(totalBilled);
-  document.getElementById("stat-orders-count").textContent = `${validOrders.length} pedidos válidos`;
+  document.getElementById("stat-orders-count").textContent = `${validOrders.length} pedidos válidos${totalDiamonds ? ` · 💎 ${formatDiamonds(totalDiamonds)}` : ""}`;
 }
 
 function renderCounts() {
@@ -807,7 +862,7 @@ function createOrderCard(order) {
   card.className = "order-card";
   card.dataset.id = order.id;
 
-  const total = Number(order.total) || 0;
+  const totals = getOrderCurrencyTotals(order);
 
   const waDigits = sanitizePhoneForWhatsApp(order.clientPhone);
   const waHref = waDigits
@@ -819,7 +874,7 @@ function createOrderCard(order) {
       (it) => `
       <li>
         <span class="item-main"><span><span class="item-qty">${it.qty}x</span> ${escapeHtml(it.name)}</span>${it.category ? `<span class="category-pill">${escapeHtml(it.category)}</span>` : ""}${it.category === "Drive" && it.driveEmail ? `<span class="drive-email">Drive: ${escapeHtml(it.driveEmail)}</span>` : ""}</span>
-        <span class="item-price">${formatMoney(it.qty * it.price)}</span>
+        <span class="item-price">${formatItemAmount(it)}</span>
       </li>`
     )
     .join("");
@@ -860,10 +915,8 @@ function createOrderCard(order) {
     ${order.notes ? `<p class="card-notes">📝 ${escapeHtml(order.notes)}</p>` : ""}
 
     <div class="card-totals">
-      <div class="total-main">
-        <span>Total del pedido</span>
-        <strong>${formatMoney(total)}</strong>
-      </div>
+      ${totals.hasMoney ? `<div class="total-main"><span>Total en dinero</span><strong>${formatMoney(totals.money)}</strong></div>` : ""}
+      ${totals.hasDiamonds ? `<div class="total-main"><span>Total en diamantes</span><strong>💎 ${formatDiamonds(totals.diamonds)}</strong></div>` : ""}
     </div>
 
     <div class="card-dates">

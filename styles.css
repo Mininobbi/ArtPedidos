@@ -534,8 +534,10 @@ body {
 /* Financials & Meta */
 .card-totals {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
+  gap: 8px 14px;
   padding-top: 6px;
   border-top: 1px dashed var(--border);
 }
@@ -543,6 +545,8 @@ body {
 .total-main {
   display: flex;
   flex-direction: column;
+  flex: 1 1 130px;
+  min-width: 0;
 }
 
 .total-main span {
@@ -812,13 +816,14 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .item-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 74px 110px auto;
-  grid-template-areas: "name quantity price remove";
+  grid-template-columns: minmax(0, 1fr) 130px 68px 106px auto;
+  grid-template-areas: "name currency quantity price remove";
   gap: 8px;
   align-items: center;
 }
 
-.item-row input {
+.item-row input,
+.item-row select {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px 10px;
@@ -828,6 +833,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 
 .item-row .item-name { grid-area: name; }
+.item-row .item-currency { grid-area: currency; }
 .item-row .item-qty-input { grid-area: quantity; }
 .item-row .item-price-input { grid-area: price; }
 .item-row .btn-remove-item { grid-area: remove; }
@@ -961,10 +967,12 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
     grid-template-areas:
       "name name remove"
+      "currency currency remove"
       "quantity price remove";
   }
 
-  .item-row input {
+  .item-row input,
+  .item-row select {
     width: 100%;
     min-width: 0;
   }

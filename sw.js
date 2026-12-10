@@ -1,7 +1,7 @@
-const CACHE_NAME = "artpedidos-shell-v6";
+const CACHE_NAME = "artpedidos-shell-v7";
 const APP_FILES = [
   "./index.html",
-  "./styles.css?v=categories-2",
+  "./styles.css?v=prices-1",
   "./app.js",
   "./cloud-config.js",
   "./manifest.webmanifest",
