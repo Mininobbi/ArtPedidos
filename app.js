@@ -10,8 +10,6 @@ const STATUS_LABELS = {
   cancelado: "❌ Cancelado",
 };
 
-const ORDER_CATEGORIES = ["Ilus", "Chibis", "Icon", "Plantillas", "Renos", "Calis", "Drive"];
-
 const state = {
   orders: [],
   tombstones: [],
@@ -37,7 +35,7 @@ const toastEl = document.getElementById("toast");
 
 // Initialize
 async function init() {
-  state.orders = (await loadOrders()).map(({ deposit, ...order }) => order);
+  state.orders = (await loadOrders()).map(normalizeOrder);
   state.tombstones = loadTombstones();
   if (window.desktopAPI?.isDesktop) {
     const dataBtn = document.getElementById("btn-data-folder");
@@ -49,6 +47,16 @@ async function init() {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
   if (await restoreCloudSession()) syncCloudData({ silent: true });
+}
+
+function normalizeOrder(order) {
+  const { deposit, ...savedOrder } = order;
+  const legacyItems = Array.isArray(savedOrder.items) ? savedOrder.items : [];
+  return {
+    ...savedOrder,
+    category: savedOrder.category || legacyItems.find((item) => item.category)?.category || "",
+    driveEmail: savedOrder.driveEmail || legacyItems.find((item) => item.driveEmail)?.driveEmail || "",
+  };
 }
 
 async function loadOrders() {
@@ -330,7 +338,7 @@ async function syncCloudData({ silent = false } = {}) {
 
     const localSnapshot = { orders: state.orders, tombstones: state.tombstones };
     const merged = mergeCloudSnapshots(localSnapshot, remoteRows[0]?.data || {});
-    state.orders = merged.orders;
+    state.orders = merged.orders.map(normalizeOrder);
     state.tombstones = merged.tombstones;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.orders));
     localStorage.setItem(TOMBSTONES_KEY, JSON.stringify(state.tombstones));
@@ -394,6 +402,7 @@ function bindEvents() {
   document.getElementById("btn-close-modal").addEventListener("click", closeModal);
   document.getElementById("btn-cancel-modal").addEventListener("click", closeModal);
   document.getElementById("btn-add-item").addEventListener("click", () => addItemRow());
+  document.getElementById("order-category").addEventListener("change", updateDriveEmailField);
   document.getElementById("btn-open-cloud").addEventListener("click", openCloudModal);
   document.getElementById("btn-close-cloud").addEventListener("click", closeCloudModal);
   document.getElementById("cloud-login-form").addEventListener("submit", handleCloudLogin);
@@ -469,6 +478,9 @@ function openModal(order = null) {
     document.getElementById("order-id").value = order.id;
     document.getElementById("client-name").value = order.clientName;
     document.getElementById("client-phone").value = order.clientPhone;
+    document.getElementById("order-category").value = order.category || "";
+    document.getElementById("order-drive-email").value = order.driveEmail || "";
+    updateDriveEmailField();
     document.getElementById("order-status").value = order.status || "pendiente";
     document.getElementById("order-channel").value = order.channel || "";
     document.getElementById("order-notes").value = order.notes || "";
@@ -484,6 +496,9 @@ function openModal(order = null) {
   } else {
     modalTitle.textContent = "Nuevo pedido de arte";
     document.getElementById("order-id").value = "";
+    document.getElementById("order-category").value = "";
+    document.getElementById("order-drive-email").value = "";
+    updateDriveEmailField();
     autoSumToggle.checked = true;
     orderTotalInput.readOnly = true;
     orderTotalInput.value = 0;
@@ -498,26 +513,23 @@ function closeModal() {
   modal.classList.add("hidden");
 }
 
+function updateDriveEmailField() {
+  const isDrive = document.getElementById("order-category").value === "Drive";
+  document.getElementById("drive-email-field").classList.toggle("hidden", !isDrive);
+  document.getElementById("order-drive-email").required = isDrive;
+}
+
 function addItemRow(item = { name: "", category: "", driveEmail: "", qty: 1, price: "" }) {
   const row = document.createElement("div");
   row.className = "item-row";
-  const categoryOptions = ["<option value=\"\">Categoría</option>", ...ORDER_CATEGORIES.map((category) => `<option value="${category}" ${item.category === category ? "selected" : ""}>${category}</option>`)].join("");
+  row.dataset.category = item.category || "";
+  row.dataset.driveEmail = item.driveEmail || "";
   row.innerHTML = `
-    <select class="item-category" aria-label="Categoría del artículo">${categoryOptions}</select>
     <input type="text" class="item-name" placeholder="Qué pidió (ej: Retrato acuarela A4)" value="${escapeHtml(item.name)}" required />
     <input type="number" class="item-qty-input" min="1" step="1" value="${item.qty ?? 1}" title="Cantidad" required />
     <input type="number" class="item-price-input" min="0" step="0.01" placeholder="Precio $" value="${item.price ?? ""}" title="Precio unitario" required />
     <button type="button" class="icon-btn btn-remove-item" title="Quitar ítem">🗑️</button>
-    <input type="email" class="item-drive-email ${item.category === "Drive" ? "" : "hidden"}" placeholder="Correo de Google Drive" aria-label="Correo de Google Drive" value="${escapeHtml(item.driveEmail || "")}" />
   `;
-
-  const categoryInput = row.querySelector(".item-category");
-  const driveEmailInput = row.querySelector(".item-drive-email");
-  categoryInput.addEventListener("change", () => {
-    const isDrive = categoryInput.value === "Drive";
-    driveEmailInput.classList.toggle("hidden", !isDrive);
-    if (!isDrive) driveEmailInput.value = "";
-  });
 
   row.querySelector(".btn-remove-item").addEventListener("click", () => {
     if (itemsListEl.children.length > 1) {
@@ -543,8 +555,8 @@ function collectItemsFromForm() {
   return rows
     .map((row) => ({
       name: row.querySelector(".item-name").value.trim(),
-      category: row.querySelector(".item-category").value,
-      driveEmail: row.querySelector(".item-category").value === "Drive" ? row.querySelector(".item-drive-email").value.trim() : "",
+      category: row.dataset.category,
+      driveEmail: row.dataset.driveEmail,
       qty: Math.max(1, Number(row.querySelector(".item-qty-input").value) || 1),
       price: Math.max(0, Number(row.querySelector(".item-price-input").value) || 0),
     }))
@@ -578,6 +590,8 @@ function handleSaveOrder(e) {
     id: id || crypto.randomUUID?.() || `ord_${Date.now()}_${Math.random().toString(16).slice(2, 6)}`,
     clientName: document.getElementById("client-name").value.trim(),
     clientPhone: document.getElementById("client-phone").value.trim(),
+    category: document.getElementById("order-category").value,
+    driveEmail: document.getElementById("order-category").value === "Drive" ? document.getElementById("order-drive-email").value.trim() : "",
     items,
     total,
     status: document.getElementById("order-status").value,
@@ -657,6 +671,8 @@ function buildOrderMessage(order) {
     .join("\n");
   return [
     `¡Hola ${order.clientName}! Te paso el resumen de tu pedido de arte 🎨:`,
+    order.category ? `Categoría: ${order.category}` : null,
+    order.category === "Drive" && order.driveEmail ? `Correo de Drive: ${order.driveEmail}` : null,
     itemsText,
     `Total: ${formatMoney(order.total)}`,
     order.deliveryDate ? `Fecha estimada de entrega: ${formatDateShort(order.deliveryDate)}` : null,
@@ -688,9 +704,9 @@ function render() {
     const isDefaultView = state.filterStatus === "por-entregar";
     const title = emptyState.querySelector("h2");
     const description = emptyState.querySelector("p");
-    title.textContent = isDefaultView ? "No hay pedidos por entregar" : state.filterStatus === "entregado" ? "Todavía no hay pedidos entregados" : "Todavía no hay pedidos aquí";
-    description.textContent = isDefaultView ? "Los pedidos nuevos aparecerán aquí hasta que los marques como entregados." : "Cuando cambies el estado de un pedido a Entregado, lo encontrarás en esta lista.";
-    document.getElementById("btn-load-demo").classList.toggle("hidden", state.orders.length > 0 || state.filterStatus !== "todos");
+    title.textContent = state.filterCategory === "__uncategorized__" ? "No hay pedidos sin categoría" : state.filterCategory ? `No hay pedidos de ${state.filterCategory}` : isDefaultView ? "No hay pedidos por entregar" : state.filterStatus === "entregado" ? "Todavía no hay pedidos entregados" : "Todavía no hay pedidos aquí";
+    description.textContent = state.filterCategory ? "Prueba otra categoría o edita un pedido para cambiar su categoría." : isDefaultView ? "Los pedidos nuevos aparecerán aquí hasta que los marques como entregados." : "Cuando cambies el estado de un pedido a Entregado, lo encontrarás en esta lista.";
+    document.getElementById("btn-load-demo").classList.toggle("hidden", state.orders.length > 0 || state.filterStatus !== "todos" || Boolean(state.filterCategory));
     return;
   }
 
@@ -705,13 +721,17 @@ function getFilteredAndSortedOrders() {
   const filtered = state.orders.filter((order) => {
     if (state.filterStatus === "por-entregar" && !["pendiente", "proceso", "listo"].includes(order.status)) return false;
     if (state.filterStatus === "entregado" && order.status !== "entregado") return false;
-    if (state.filterCategory && !(order.items || []).some((item) => item.category === state.filterCategory)) return false;
+    const itemCategories = (order.items || []).map((item) => item.category).filter(Boolean);
+    if (state.filterCategory === "__uncategorized__" && (order.category || itemCategories.length)) return false;
+    if (state.filterCategory && state.filterCategory !== "__uncategorized__" && order.category !== state.filterCategory && !itemCategories.includes(state.filterCategory)) return false;
     if (!q) return true;
     const haystack = [
       order.clientName,
       order.clientPhone,
       order.channel,
       order.notes,
+      order.category,
+      order.driveEmail,
       ...(order.items || []).flatMap((i) => [i.name, i.category, i.driveEmail]),
     ]
       .join(" ")
@@ -819,6 +839,10 @@ function createOrderCard(order) {
         <div class="client-phone">
           <span>📞 ${escapeHtml(order.clientPhone)}</span>
           ${order.channel ? `<span class="channel-pill">${escapeHtml(order.channel)}</span>` : ""}
+        </div>
+        <div class="order-labels">
+          ${order.category ? `<span class="category-pill">${escapeHtml(order.category)}</span>` : ""}
+          ${order.category === "Drive" && order.driveEmail ? `<span class="drive-email-pill">${escapeHtml(order.driveEmail)}</span>` : ""}
         </div>
       </div>
 

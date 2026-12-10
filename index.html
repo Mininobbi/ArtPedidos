@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=categories-1" />
+  <link rel="stylesheet" href="styles.css?v=categories-2" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#f8edf3" />
 </head>
@@ -92,6 +92,7 @@
           <option value="Renos">Renos</option>
           <option value="Calis">Calis</option>
           <option value="Drive">Drive</option>
+          <option value="__uncategorized__">Sin categoría</option>
         </select>
       </div>
     </section>
@@ -135,13 +136,36 @@
           </div>
         </div>
 
+        <section class="order-category-panel" aria-label="Categoría del pedido">
+          <div class="form-grid">
+            <div class="field">
+              <label for="order-category">Categoría del pedido <span class="req">*</span></label>
+              <select id="order-category" required>
+                <option value="">Elige qué tipo de trabajo es</option>
+                <option value="Ilus">Ilus</option>
+                <option value="Chibis">Chibis</option>
+                <option value="Icon">Icon</option>
+                <option value="Plantillas">Plantillas</option>
+                <option value="Renos">Renos</option>
+                <option value="Calis">Calis</option>
+                <option value="Drive">Drive</option>
+              </select>
+            </div>
+            <div class="field hidden" id="drive-email-field">
+              <label for="order-drive-email">Correo de Google Drive <span class="req">*</span></label>
+              <input type="email" id="order-drive-email" placeholder="correo@ejemplo.com" autocomplete="email" />
+            </div>
+          </div>
+          <p class="field-hint">Clasifica este pedido para encontrarlo después con el filtro de categorías.</p>
+        </section>
+
         <!-- Structured Items Builder + Free Description -->
         <div class="items-section">
           <div class="items-header">
             <label>Qué pidió <span class="req">*</span></label>
             <button type="button" class="btn btn-small btn-ghost" id="btn-add-item">+ Agregar ítem</button>
           </div>
-          <p class="field-hint">Podés detallar cada obra, print o producto con su precio para que el total se calcule solo.</p>
+          <p class="field-hint">Agrega lo que pidió y su precio; el total se calcula automáticamente.</p>
           <div id="items-list" class="items-list"></div>
         </div>
 
