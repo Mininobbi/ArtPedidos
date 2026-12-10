@@ -10,6 +10,8 @@ const STATUS_LABELS = {
   cancelado: "❌ Cancelado",
 };
 
+const ORDER_CATEGORIES = ["Ilus", "Chibis", "Icon", "Plantillas", "Renos", "Calis", "Drive"];
+
 const state = {
   orders: [],
   tombstones: [],
@@ -19,6 +21,7 @@ const state = {
   filterStatus: "por-entregar",
   search: "",
   sortBy: "newest",
+  filterCategory: "",
 };
 
 // DOM Elements
@@ -443,6 +446,11 @@ function bindEvents() {
     render();
   });
 
+  document.getElementById("category-filter").addEventListener("change", (e) => {
+    state.filterCategory = e.target.value;
+    render();
+  });
+
   document.getElementById("btn-data-folder")?.addEventListener("click", () => {
     window.desktopAPI?.openDataFolder();
   });
@@ -490,15 +498,26 @@ function closeModal() {
   modal.classList.add("hidden");
 }
 
-function addItemRow(item = { name: "", qty: 1, price: "" }) {
+function addItemRow(item = { name: "", category: "", driveEmail: "", qty: 1, price: "" }) {
   const row = document.createElement("div");
   row.className = "item-row";
+  const categoryOptions = ["<option value=\"\">Categoría</option>", ...ORDER_CATEGORIES.map((category) => `<option value="${category}" ${item.category === category ? "selected" : ""}>${category}</option>`)].join("");
   row.innerHTML = `
+    <select class="item-category" aria-label="Categoría del artículo">${categoryOptions}</select>
     <input type="text" class="item-name" placeholder="Qué pidió (ej: Retrato acuarela A4)" value="${escapeHtml(item.name)}" required />
     <input type="number" class="item-qty-input" min="1" step="1" value="${item.qty ?? 1}" title="Cantidad" required />
     <input type="number" class="item-price-input" min="0" step="0.01" placeholder="Precio $" value="${item.price ?? ""}" title="Precio unitario" required />
     <button type="button" class="icon-btn btn-remove-item" title="Quitar ítem">🗑️</button>
+    <input type="email" class="item-drive-email ${item.category === "Drive" ? "" : "hidden"}" placeholder="Correo de Google Drive" aria-label="Correo de Google Drive" value="${escapeHtml(item.driveEmail || "")}" />
   `;
+
+  const categoryInput = row.querySelector(".item-category");
+  const driveEmailInput = row.querySelector(".item-drive-email");
+  categoryInput.addEventListener("change", () => {
+    const isDrive = categoryInput.value === "Drive";
+    driveEmailInput.classList.toggle("hidden", !isDrive);
+    if (!isDrive) driveEmailInput.value = "";
+  });
 
   row.querySelector(".btn-remove-item").addEventListener("click", () => {
     if (itemsListEl.children.length > 1) {
@@ -524,6 +543,8 @@ function collectItemsFromForm() {
   return rows
     .map((row) => ({
       name: row.querySelector(".item-name").value.trim(),
+      category: row.querySelector(".item-category").value,
+      driveEmail: row.querySelector(".item-category").value === "Drive" ? row.querySelector(".item-drive-email").value.trim() : "",
       qty: Math.max(1, Number(row.querySelector(".item-qty-input").value) || 1),
       price: Math.max(0, Number(row.querySelector(".item-price-input").value) || 0),
     }))
@@ -632,7 +653,7 @@ function handleCardChange(e) {
 
 function buildOrderMessage(order) {
   const itemsText = order.items
-    .map((it) => `• ${it.qty}x ${it.name} (${formatMoney(it.qty * it.price)})`)
+    .map((it) => `• ${it.qty}x ${it.name}${it.category ? ` [${it.category}]` : ""}${it.category === "Drive" && it.driveEmail ? ` — correo: ${it.driveEmail}` : ""} (${formatMoney(it.qty * it.price)})`)
     .join("\n");
   return [
     `¡Hola ${order.clientName}! Te paso el resumen de tu pedido de arte 🎨:`,
@@ -684,13 +705,14 @@ function getFilteredAndSortedOrders() {
   const filtered = state.orders.filter((order) => {
     if (state.filterStatus === "por-entregar" && !["pendiente", "proceso", "listo"].includes(order.status)) return false;
     if (state.filterStatus === "entregado" && order.status !== "entregado") return false;
+    if (state.filterCategory && !(order.items || []).some((item) => item.category === state.filterCategory)) return false;
     if (!q) return true;
     const haystack = [
       order.clientName,
       order.clientPhone,
       order.channel,
       order.notes,
-      ...(order.items || []).map((i) => i.name),
+      ...(order.items || []).flatMap((i) => [i.name, i.category, i.driveEmail]),
     ]
       .join(" ")
       .toLowerCase();
@@ -775,7 +797,7 @@ function createOrderCard(order) {
     .map(
       (it) => `
       <li>
-        <span><span class="item-qty">${it.qty}x</span> ${escapeHtml(it.name)}</span>
+        <span class="item-main"><span><span class="item-qty">${it.qty}x</span> ${escapeHtml(it.name)}</span>${it.category ? `<span class="category-pill">${escapeHtml(it.category)}</span>` : ""}${it.category === "Drive" && it.driveEmail ? `<span class="drive-email">Drive: ${escapeHtml(it.driveEmail)}</span>` : ""}</span>
         <span class="item-price">${formatMoney(it.qty * it.price)}</span>
       </li>`
     )

@@ -298,7 +298,8 @@ body {
 }
 
 .search-box input,
-#sort-select {
+#sort-select,
+#category-filter {
   width: 100%;
   background: #fff9fc;
   border: 1px solid var(--border);
@@ -314,6 +315,12 @@ body {
 }
 
 #sort-select {
+  width: auto;
+  min-width: 170px;
+  cursor: pointer;
+}
+
+#category-filter {
   width: auto;
   min-width: 170px;
   cursor: pointer;
@@ -443,6 +450,33 @@ body {
   justify-content: space-between;
   gap: 8px;
   font-size: 0.9rem;
+}
+
+.item-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  min-width: 0;
+}
+
+.category-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.drive-email {
+  flex-basis: 100%;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
 }
 
 .item-qty {
@@ -748,12 +782,14 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .item-row {
   display: grid;
-  grid-template-columns: 1fr 74px 110px auto;
+  grid-template-columns: minmax(0, 1fr) 130px 74px 110px auto;
+  grid-template-areas: "name category quantity price remove" "email email email email email";
   gap: 8px;
   align-items: center;
 }
 
-.item-row input {
+.item-row input,
+.item-row select {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px 10px;
@@ -761,6 +797,13 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   font-size: 0.88rem;
   background: #fff;
 }
+
+.item-row .item-name { grid-area: name; }
+.item-row .item-category { grid-area: category; }
+.item-row .item-qty-input { grid-area: quantity; }
+.item-row .item-price-input { grid-area: price; }
+.item-row .item-drive-email { grid-area: email; }
+.item-row .btn-remove-item { grid-area: remove; }
 
 .modal-footer {
   display: flex;
@@ -871,7 +914,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   }
 
   .search-box,
-  #sort-select {
+  #sort-select,
+  #category-filter {
     width: 100%;
     max-width: none;
     min-width: 0;
@@ -885,25 +929,15 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   .item-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
     grid-template-areas:
-      "name name name"
+      "category category remove"
+      "name name remove"
       "quantity price remove";
   }
 
-  .item-row input {
+  .item-row input,
+  .item-row select {
     width: 100%;
     min-width: 0;
-  }
-
-  .item-row .item-name {
-    grid-area: name;
-  }
-
-  .item-row .item-qty-input {
-    grid-area: quantity;
-  }
-
-  .item-row .item-price-input {
-    grid-area: price;
   }
 
   .item-row .btn-remove-item {

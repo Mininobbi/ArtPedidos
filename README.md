@@ -2,6 +2,8 @@
 
 Aplicación personal para organizar pedidos de arte por entregar y entregados. Incluye datos del cliente, artículos, total, estado y notas.
 
+Cada artículo puede llevar una categoría (Ilus, Chibis, Icon, Plantillas, Renos, Calis o Drive). Los artículos de Drive también permiten guardar el correo de la persona y filtrar los pedidos por categoría.
+
 ## Descargas para PC
 
 - [Descargar para Windows (ZIP)](https://github.com/Mininobbi/ArtPedidos/releases/latest/download/ArtPedidos-Windows.zip)
