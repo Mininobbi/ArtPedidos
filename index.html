@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=prices-1" />
+  <link rel="stylesheet" href="styles.css?v=prices-2" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#f8edf3" />
 </head>
@@ -50,6 +50,11 @@
         <span class="stat-label">Dinero facturado</span>
         <strong class="stat-value" id="stat-total">$0</strong>
         <span class="stat-meta" id="stat-orders-count">0 pedidos registrados</span>
+      </article>
+      <article class="stat-card stat-card-diamonds">
+        <span class="stat-label">Total de diamantes</span>
+        <strong class="stat-value accent-diamond" id="stat-diamonds">💎 0</strong>
+        <span class="stat-meta" id="stat-diamonds-orders">0 pedidos con diamantes</span>
       </article>
     </section>
 
@@ -131,27 +136,26 @@
           </div>
         </div>
 
-        <section class="order-category-panel" aria-label="Categoría del pedido">
+        <section class="order-category-panel" aria-label="Categorías del pedido">
           <div class="form-grid">
-            <div class="field">
-              <label for="order-category">Categoría del pedido <span class="req">*</span></label>
-              <select id="order-category" required>
-                <option value="">Elige qué tipo de trabajo es</option>
-                <option value="Ilus">Ilus</option>
-                <option value="Chibis">Chibis</option>
-                <option value="Icon">Icon</option>
-                <option value="Plantillas">Plantillas</option>
-                <option value="Renos">Renos</option>
-                <option value="Calis">Calis</option>
-                <option value="Drive">Drive</option>
-              </select>
-            </div>
+            <fieldset class="field category-field">
+              <legend>Categorías del pedido <span class="req">*</span></legend>
+              <div class="category-choice-list" role="group" aria-label="Elige una o más categorías">
+                <label class="category-choice"><input type="checkbox" class="order-category-option" value="Ilus" /><span>Ilus</span></label>
+                <label class="category-choice"><input type="checkbox" class="order-category-option" value="Chibis" /><span>Chibis</span></label>
+                <label class="category-choice"><input type="checkbox" class="order-category-option" value="Icon" /><span>Icon</span></label>
+                <label class="category-choice"><input type="checkbox" class="order-category-option" value="Plantillas" /><span>Plantillas</span></label>
+                <label class="category-choice"><input type="checkbox" class="order-category-option" value="Renos" /><span>Renos</span></label>
+                <label class="category-choice"><input type="checkbox" class="order-category-option" value="Calis" /><span>Calis</span></label>
+                <label class="category-choice"><input type="checkbox" class="order-category-option" value="Drive" /><span>Drive</span></label>
+              </div>
+            </fieldset>
             <div class="field hidden" id="drive-email-field">
               <label for="order-drive-email">Correo de Google Drive <span class="req">*</span></label>
               <input type="email" id="order-drive-email" placeholder="correo@ejemplo.com" autocomplete="email" />
             </div>
           </div>
-          <p class="field-hint">Clasifica este pedido para encontrarlo después con el filtro de categorías.</p>
+          <p class="field-hint">Puedes elegir varias, por ejemplo Chibis + Icon. Luego filtra los pedidos por cualquiera de sus categorías.</p>
         </section>
 
         <!-- Structured Items Builder + Free Description -->

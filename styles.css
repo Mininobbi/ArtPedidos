@@ -178,7 +178,7 @@ body {
 /* Stats Grid */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 22px;
 }
@@ -210,6 +210,10 @@ body {
 
 .stat-value.accent-green {
   color: var(--green);
+}
+
+.stat-value.accent-diamond {
+  color: #7856ad;
 }
 
 .stat-value.accent-terra {
@@ -393,6 +397,67 @@ body {
 
 .order-category-panel .form-grid {
   margin-bottom: 6px;
+}
+
+.category-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.category-field legend {
+  margin: 0 0 7px;
+  padding: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.category-choice-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.category-choice {
+  position: relative;
+  display: inline-flex;
+  margin: 0;
+  cursor: pointer;
+}
+
+.category-choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+
+.category-choice span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.category-choice input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.category-choice input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .order-category-panel .field-hint {
@@ -867,7 +932,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 /* Responsive */
 @media (max-width: 860px) {
   .stats-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -910,10 +975,6 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
-  }
-
-  .stat-card:nth-child(3) {
-    grid-column: 1 / -1;
   }
 
   .stat-card {
@@ -1104,10 +1165,6 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 @media (max-width: 360px) {
   .stats-grid {
     grid-template-columns: 1fr;
-  }
-
-  .stat-card:nth-child(3) {
-    grid-column: auto;
   }
 
   .topbar-actions {

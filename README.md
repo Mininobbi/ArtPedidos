@@ -2,9 +2,11 @@
 
 Aplicación personal para organizar pedidos de arte por entregar y entregados. Incluye datos del cliente, artículos, total, estado y notas.
 
-Cada pedido puede llevar una categoría (Ilus, Chibis, Icon, Plantillas, Renos, Calis o Drive). Los pedidos de Drive también permiten guardar el correo de la persona. Puedes filtrar y encontrar los pedidos por categoría.
+Cada pedido puede llevar una o varias categorías (por ejemplo, Chibis + Icon; también Ilus, Plantillas, Renos, Calis o Drive). Los pedidos de Drive también permiten guardar el correo de la persona. Puedes filtrar y encontrar los pedidos por cualquiera de sus categorías.
 
 Cada artículo puede cobrarse en dinero o diamantes. Los totales se calculan y muestran por separado, tanto en el pedido como en el resumen para WhatsApp.
+
+El resumen superior muestra el dinero facturado y el total de diamantes acumulados en los pedidos.
 
 ## Descargas para PC
 

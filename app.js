@@ -53,14 +53,38 @@ async function init() {
 function normalizeOrder(order) {
   const { deposit, ...savedOrder } = order;
   const legacyItems = Array.isArray(savedOrder.items) ? savedOrder.items : [];
+  const legacyCategories = [...new Set(legacyItems.map((item) => item.category).filter(Boolean))];
   const itemTotals = calculateItemTotals(legacyItems);
+  const storedMoney = Number(savedOrder.total) || 0;
+  const storedDiamonds = Number(savedOrder.diamondsTotal) || 0;
+  const moneyTotal = savedOrder.autoSum === true || (savedOrder.autoSum !== false && storedMoney === 0 && itemTotals.money > 0)
+    ? itemTotals.money
+    : (savedOrder.total ?? itemTotals.money);
+  const diamondsTotal = savedOrder.autoSum === true || (savedOrder.autoSum !== false && storedDiamonds === 0 && itemTotals.diamonds > 0)
+    ? itemTotals.diamonds
+    : (savedOrder.diamondsTotal ?? itemTotals.diamonds);
+  const categories = Array.isArray(savedOrder.categories) && savedOrder.categories.length
+    ? [...new Set(savedOrder.categories)]
+    : savedOrder.category
+      ? [savedOrder.category]
+      : legacyCategories;
   return {
     ...savedOrder,
-    category: savedOrder.category || legacyItems.find((item) => item.category)?.category || "",
+    categories,
+    category: savedOrder.category || categories[0] || "",
     driveEmail: savedOrder.driveEmail || legacyItems.find((item) => item.driveEmail)?.driveEmail || "",
-    total: savedOrder.total ?? itemTotals.money,
-    diamondsTotal: savedOrder.diamondsTotal ?? itemTotals.diamonds,
+    total: moneyTotal,
+    diamondsTotal,
   };
+}
+
+function getOrderCategories(order) {
+  if (Array.isArray(order.categories) && order.categories.length) return order.categories;
+  return order.category ? [order.category] : [];
+}
+
+function getSelectedOrderCategories() {
+  return [...document.querySelectorAll(".order-category-option:checked")].map((input) => input.value);
 }
 
 function calculateItemTotals(items) {
@@ -437,7 +461,7 @@ function bindEvents() {
   document.getElementById("btn-close-modal").addEventListener("click", closeModal);
   document.getElementById("btn-cancel-modal").addEventListener("click", closeModal);
   document.getElementById("btn-add-item").addEventListener("click", () => addItemRow());
-  document.getElementById("order-category").addEventListener("change", updateDriveEmailField);
+  document.querySelectorAll(".order-category-option").forEach((input) => input.addEventListener("change", updateDriveEmailField));
   document.getElementById("btn-open-cloud").addEventListener("click", openCloudModal);
   document.getElementById("btn-close-cloud").addEventListener("click", closeCloudModal);
   document.getElementById("cloud-login-form").addEventListener("submit", handleCloudLogin);
@@ -514,7 +538,10 @@ function openModal(order = null) {
     document.getElementById("order-id").value = order.id;
     document.getElementById("client-name").value = order.clientName;
     document.getElementById("client-phone").value = order.clientPhone;
-    document.getElementById("order-category").value = order.category || "";
+    const selectedCategories = getOrderCategories(order);
+    document.querySelectorAll(".order-category-option").forEach((input) => {
+      input.checked = selectedCategories.includes(input.value);
+    });
     document.getElementById("order-drive-email").value = order.driveEmail || "";
     updateDriveEmailField();
     document.getElementById("order-status").value = order.status || "pendiente";
@@ -535,7 +562,7 @@ function openModal(order = null) {
   } else {
     modalTitle.textContent = "Nuevo pedido de arte";
     document.getElementById("order-id").value = "";
-    document.getElementById("order-category").value = "";
+    document.querySelectorAll(".order-category-option").forEach((input) => { input.checked = false; });
     document.getElementById("order-drive-email").value = "";
     updateDriveEmailField();
     autoSumToggle.checked = true;
@@ -555,7 +582,7 @@ function closeModal() {
 }
 
 function updateDriveEmailField() {
-  const isDrive = document.getElementById("order-category").value === "Drive";
+  const isDrive = getSelectedOrderCategories().includes("Drive");
   document.getElementById("drive-email-field").classList.toggle("hidden", !isDrive);
   document.getElementById("order-drive-email").required = isDrive;
 }
@@ -626,6 +653,11 @@ function recalculateTotalFromItems() {
 function handleSaveOrder(e) {
   e.preventDefault();
   const id = document.getElementById("order-id").value;
+  const categories = getSelectedOrderCategories();
+  if (categories.length === 0) {
+    showToast("Elige al menos una categoría para el pedido");
+    return;
+  }
   const items = collectItemsFromForm();
   if (items.length === 0) {
     showToast("Agregá al menos un ítem en 'Qué pidió'");
@@ -641,11 +673,13 @@ function handleSaveOrder(e) {
     id: id || crypto.randomUUID?.() || `ord_${Date.now()}_${Math.random().toString(16).slice(2, 6)}`,
     clientName: document.getElementById("client-name").value.trim(),
     clientPhone: document.getElementById("client-phone").value.trim(),
-    category: document.getElementById("order-category").value,
-    driveEmail: document.getElementById("order-category").value === "Drive" ? document.getElementById("order-drive-email").value.trim() : "",
+    category: categories[0],
+    categories,
+    driveEmail: categories.includes("Drive") ? document.getElementById("order-drive-email").value.trim() : "",
     items,
     total,
     diamondsTotal,
+    autoSum: autoSumToggle.checked,
     status: document.getElementById("order-status").value,
     deliveryDate: existing?.deliveryDate || "",
     channel: document.getElementById("order-channel").value.trim(),
@@ -724,8 +758,8 @@ function buildOrderMessage(order) {
     .join("\n");
   return [
     `¡Hola ${order.clientName}! Te paso el resumen de tu pedido de arte 🎨:`,
-    order.category ? `Categoría: ${order.category}` : null,
-    order.category === "Drive" && order.driveEmail ? `Correo de Drive: ${order.driveEmail}` : null,
+    getOrderCategories(order).length ? `Categorías: ${getOrderCategories(order).join(" + ")}` : null,
+    getOrderCategories(order).includes("Drive") && order.driveEmail ? `Correo de Drive: ${order.driveEmail}` : null,
     itemsText,
     totals.hasMoney ? `Total en dinero: ${formatMoney(totals.money)}` : null,
     totals.hasDiamonds ? `Total en diamantes: 💎 ${formatDiamonds(totals.diamonds)}` : null,
@@ -775,16 +809,17 @@ function getFilteredAndSortedOrders() {
   const filtered = state.orders.filter((order) => {
     if (state.filterStatus === "por-entregar" && !["pendiente", "proceso", "listo"].includes(order.status)) return false;
     if (state.filterStatus === "entregado" && order.status !== "entregado") return false;
+    const orderCategories = getOrderCategories(order);
     const itemCategories = (order.items || []).map((item) => item.category).filter(Boolean);
-    if (state.filterCategory === "__uncategorized__" && (order.category || itemCategories.length)) return false;
-    if (state.filterCategory && state.filterCategory !== "__uncategorized__" && order.category !== state.filterCategory && !itemCategories.includes(state.filterCategory)) return false;
+    if (state.filterCategory === "__uncategorized__" && (orderCategories.length || itemCategories.length)) return false;
+    if (state.filterCategory && state.filterCategory !== "__uncategorized__" && !orderCategories.includes(state.filterCategory) && !itemCategories.includes(state.filterCategory)) return false;
     if (!q) return true;
     const haystack = [
       order.clientName,
       order.clientPhone,
       order.channel,
       order.notes,
-      order.category,
+      ...orderCategories,
       order.driveEmail,
       ...(order.items || []).flatMap((i) => [i.name, i.category, i.driveEmail]),
     ]
@@ -823,12 +858,15 @@ function renderStats() {
   const delivered = validOrders.filter((o) => o.status === "entregado").length;
   const totalBilled = validOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
   const totalDiamonds = validOrders.reduce((sum, o) => sum + (Number(o.diamondsTotal) || 0), 0);
+  const diamondOrders = validOrders.filter((order) => Number(order.diamondsTotal) > 0 || (order.items || []).some((item) => item.currency === "diamonds")).length;
 
   document.getElementById("stat-active").textContent = pending + inProgress + ready;
   document.getElementById("stat-active-detail").textContent = `${pending} pendientes · ${inProgress} en proceso · ${ready} listos`;
   document.getElementById("stat-delivered").textContent = delivered;
   document.getElementById("stat-total").textContent = formatMoney(totalBilled);
-  document.getElementById("stat-orders-count").textContent = `${validOrders.length} pedidos válidos${totalDiamonds ? ` · 💎 ${formatDiamonds(totalDiamonds)}` : ""}`;
+  document.getElementById("stat-orders-count").textContent = `${validOrders.length} pedidos válidos`;
+  document.getElementById("stat-diamonds").textContent = `💎 ${formatDiamonds(totalDiamonds)}`;
+  document.getElementById("stat-diamonds-orders").textContent = `${diamondOrders} ${diamondOrders === 1 ? "pedido" : "pedidos"} con diamantes`;
 }
 
 function renderCounts() {
@@ -897,8 +935,8 @@ function createOrderCard(order) {
           ${order.channel ? `<span class="channel-pill">${escapeHtml(order.channel)}</span>` : ""}
         </div>
         <div class="order-labels">
-          ${order.category ? `<span class="category-pill">${escapeHtml(order.category)}</span>` : ""}
-          ${order.category === "Drive" && order.driveEmail ? `<span class="drive-email-pill">${escapeHtml(order.driveEmail)}</span>` : ""}
+          ${getOrderCategories(order).map((category) => `<span class="category-pill">${escapeHtml(category)}</span>`).join("")}
+          ${getOrderCategories(order).includes("Drive") && order.driveEmail ? `<span class="drive-email-pill">${escapeHtml(order.driveEmail)}</span>` : ""}
         </div>
       </div>
 
